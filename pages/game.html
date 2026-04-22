@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Name That Instrument</title>
+    <style>
+        /* ---------- Reset / base ---------- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                         "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #f5f7fb;
+            min-height: 100vh;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* ---------- Navigation (custom styling for the provided markup) ---------- */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0;
+            width: 17rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(180deg, #0d47a1 0%, #1565c0 100%);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .navbar-brand {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 2rem;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .img-profile {
+            width: 10rem;
+            height: 10rem;
+            border-radius: 50%;
+            border: 0.5rem solid rgba(255, 255, 255, 0.2);
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 0.5rem auto;
+            background: #fff;
+        }
+
+        /* Fallback if assets/img/profile.jpg doesn't resolve */
+        .img-profile-fallback {
+            width: 10rem;
+            height: 10rem;
+            border-radius: 50%;
+            border: 0.5rem solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: #fff;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin: 0 auto 0.5rem auto;
+            letter-spacing: 1px;
+        }
+
+        .d-block { display: block; }
+        .d-none  { display: none; }
+        .d-lg-none { display: none; }
+        .d-lg-block { display: block; }
+
+        .navbar-toggler {
+            display: none;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            color: #fff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .navbar-toggler-icon {
+            display: inline-block;
+            width: 1.25rem;
+            height: 1.25rem;
+            background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba%28255,255,255,0.9%29' stroke-width='2' stroke-linecap='round' d='M4 8h22M4 15h22M4 22h22'/%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        .navbar-collapse {
+            width: 100%;
+        }
+
+        .navbar-nav {
+            list-style: none;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .nav-item {
+            width: 100%;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.85rem 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            border-radius: 6px;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+            text-align: center;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            transform: translateX(2px);
+        }
+
+        /* Mobile nav */
+        @media (max-width: 991.98px) {
+            .navbar {
+                position: fixed;
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0.75rem 1rem;
+            }
+            .navbar-brand { margin-bottom: 0; width: auto; font-size: 1.25rem; }
+            .img-profile, .img-profile-fallback { display: none; }
+            .d-lg-none { display: inline-block; }
+            .d-lg-block { display: none; }
+            .navbar-toggler { display: inline-block; }
+            .navbar-collapse {
+                flex-basis: 100%;
+                display: none;
+                margin-top: 0.75rem;
+            }
+            .navbar-collapse.show { display: block; }
+            .navbar-nav { flex-direction: column; }
+        }
+
+        /* ---------- Game layout ---------- */
+        main {
+            margin-left: 17rem;
+            min-height: 100vh;
+            padding: 3rem 2rem;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        @media (max-width: 991.98px) {
+            main { margin-left: 0; padding-top: 6rem; }
+        }
+
+        .game-card {
+            width: 100%;
+            max-width: 640px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .game-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .score-chip {
+            background: rgba(255, 193, 7, 0.15);
+            border: 1px solid rgba(255, 193, 7, 0.4);
+            color: #ffd54f;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .image-wrap {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .image-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 0.75rem;
+        }
+
+        .image-loading {
+            position: absolute;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .guess-input {
+            flex: 1 1 260px;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.25);
+            color: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .guess-input::placeholder { color: rgba(255, 255, 255, 0.5); }
+
+        .guess-input:focus {
+            border-color: #ffc107;
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.25);
+        }
+
+        .btn {
+            padding: 0.85rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .btn:active { transform: translateY(1px); }
+
+        .btn-primary {
+            background: #ffc107;
+            color: #222;
+        }
+        .btn-primary:hover { background: #ffca2c; }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .feedback {
+            min-height: 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .feedback.visible { opacity: 1; }
+
+        .feedback.correct {
+            background: rgba(76, 175, 80, 0.18);
+            color: #a5d6a7;
+            border: 1px solid rgba(76, 175, 80, 0.4);
+        }
+
+        .feedback.wrong {
+            background: rgba(244, 67, 54, 0.18);
+            color: #ef9a9a;
+            border: 1px solid rgba(244, 67, 54, 0.4);
+        }
+
+        .feedback.hint {
+            background: rgba(33, 150, 243, 0.18);
+            color: #90caf9;
+            border: 1px solid rgba(33, 150, 243, 0.4);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .end-card {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        .end-card h2 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .end-card p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body id="page-top">
+
+    <!-- Navigation-->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top" id="sideNav">
+        <a class="navbar-brand js-scroll-trigger" href="#page-top">
+            <span class="d-block d-lg-none">Andrew Escalante</span>
+            <span class="d-none d-lg-block"><img class="img-fluid img-profile rounded-circle mx-auto mb-2" src="assets/img/profile.jpg" alt="..." onerror="this.outerHTML='<div class=&quot;img-profile-fallback&quot;>AE</div>'" /></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="navbarResponsive">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link js-scroll-trigger" href="../index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link js-scroll-trigger" href="cello.html">Cello</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <section class="game-card" aria-labelledby="game-title">
+            <div class="game-header">
+                <h1 class="game-title" id="game-title">Name That Instrument</h1>
+                <div class="score-chip" id="scoreChip">Score: 0 / 0</div>
+            </div>
+
+            <div id="playArea">
+                <div class="image-wrap">
+                    <span class="image-loading" id="imageLoading">Loading…</span>
+                    <img id="instrumentImage" alt="Musical instrument" style="display:none" />
+                </div>
+
+                <form id="guessForm" class="input-row" autocomplete="off">
+                    <input type="text" id="guessInput" class="guess-input"
+                           placeholder="Type the instrument's name..." aria-label="Your guess" />
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Submit</button>
+                </form>
+
+                <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+                <div class="controls-row">
+                    <button class="btn btn-secondary" id="skipBtn">Skip</button>
+                    <button class="btn btn-secondary" id="nextBtn" style="display:none">Next →</button>
+                </div>
+
+                <div class="progress-text" id="progressText"></div>
+            </div>
+
+            <div id="endArea" class="end-card" style="display:none">
+                <h2 id="endTitle">Round complete!</h2>
+                <p id="endSummary"></p>
+                <button class="btn btn-primary" id="playAgainBtn">Play again</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ---------- Instrument data ----------
+        // "accepted" is a list of lowercase-trimmed strings the game will accept.
+        // The first entry is the canonical name shown in feedback.
+        const INSTRUMENTS = [
+            {
+                accepted: ["piano", "grand piano", "pianoforte"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Steinway_grand_piano_D-274.jpg/640px-Steinway_grand_piano_D-274.jpg"
+            },
+            {
+                accepted: ["guitar", "acoustic guitar"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/GuitareClassique5.png/480px-GuitareClassique5.png"
+            },
+            {
+                accepted: ["violin", "fiddle"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Violin_VL100.png/360px-Violin_VL100.png"
+            },
+            {
+                accepted: ["cello", "violoncello"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Cello_front_side.png/360px-Cello_front_side.png"
+            },
+            {
+                accepted: ["trumpet"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Trumpet_1.jpg/640px-Trumpet_1.jpg"
+            },
+            {
+                accepted: ["saxophone", "sax", "alto saxophone", "tenor saxophone"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Saxophone_%28alto%29.jpg/360px-Saxophone_%28alto%29.jpg"
+            },
+            {
+                accepted: ["flute"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Western_concert_flute_%28Yamaha%29.jpg/640px-Western_concert_flute_%28Yamaha%29.jpg"
+            },
+            {
+                accepted: ["clarinet"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Clarinet.jpg/360px-Clarinet.jpg"
+            },
+            {
+                accepted: ["drums", "drum kit", "drum set", "drumset"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Drum_set.svg/640px-Drum_set.svg.png"
+            },
+            {
+                accepted: ["harp"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Pedal_harp_cropped.jpg/360px-Pedal_harp_cropped.jpg"
+            },
+            {
+                accepted: ["accordion"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Piano_accordion.jpg/480px-Piano_accordion.jpg"
+            },
+            {
+                accepted: ["banjo"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/5-string_banjo.jpg/480px-5-string_banjo.jpg"
+            },
+            {
+                accepted: ["xylophone"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Xylophone.jpg/640px-Xylophone.jpg"
+            },
+            {
+                accepted: ["tuba"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Yamaha_Tuba.png/360px-Yamaha_Tuba.png"
+            },
+            {
+                accepted: ["harmonica", "mouth organ"],
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/Harmonica_Hohner_Big_River.jpg/480px-Harmonica_Hohner_Big_River.jpg"
+            }
+        ];
+
+        // ---------- State ----------
+        const state = {
+            queue: [],        // shuffled list of indices for this round
+            cursor: 0,
+            correct: 0,
+            attempted: 0,
+            answered: false   // has the current instrument been resolved?
+        };
+
+        // ---------- Helpers ----------
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function normalize(s) {
+            return s
+                .toLowerCase()
+                .trim()
+                .replace(/^the\s+/, "")   // "the piano" -> "piano"
+                .replace(/[^a-z0-9\s]/g, "")
+                .replace(/\s+/g, " ");
+        }
+
+        function isCorrect(guess, instrument) {
+            const g = normalize(guess);
+            if (!g) return false;
+            return instrument.accepted.some(ans => normalize(ans) === g);
+        }
+
+        // ---------- DOM ----------
+        const $image = document.getElementById("instrumentImage");
+        const $imgLoad = document.getElementById("imageLoading");
+        const $input = document.getElementById("guessInput");
+        const $form = document.getElementById("guessForm");
+        const $submit = document.getElementById("submitBtn");
+        const $skip = document.getElementById("skipBtn");
+        const $next = document.getElementById("nextBtn");
+        const $feedback = document.getElementById("feedback");
+        const $score = document.getElementById("scoreChip");
+        const $progress = document.getElementById("progressText");
+        const $playArea = document.getElementById("playArea");
+        const $endArea = document.getElementById("endArea");
+        const $endSummary = document.getElementById("endSummary");
+        const $playAgain = document.getElementById("playAgainBtn");
+
+        // ---------- Rendering ----------
+        function startRound() {
+            state.queue = shuffle(INSTRUMENTS.map((_, i) => i));
+            state.cursor = 0;
+            state.correct = 0;
+            state.attempted = 0;
+            state.answered = false;
+            $playArea.style.display = "";
+            $endArea.style.display = "none";
+            renderCurrent();
+            updateScore();
+        }
+
+        function currentInstrument() {
+            return INSTRUMENTS[state.queue[state.cursor]];
+        }
+
+        function renderCurrent() {
+            state.answered = false;
+            const inst = currentInstrument();
+            $image.style.display = "none";
+            $imgLoad.style.display = "";
+            $imgLoad.textContent = "Loading…";
+            $image.onload = () => {
+                $imgLoad.style.display = "none";
+                $image.style.display = "";
+            };
+            $image.onerror = () => {
+                $imgLoad.textContent = "Image failed to load — skip to next.";
+            };
+            $image.src = inst.image;
+            $image.alt = "Picture of a musical instrument";
+
+            $input.value = "";
+            $input.disabled = false;
+            $submit.disabled = false;
+            $skip.style.display = "";
+            $next.style.display = "none";
+            hideFeedback();
+            $input.focus();
+            $progress.textContent = `Instrument ${state.cursor + 1} of ${state.queue.length}`;
+        }
+
+        function updateScore() {
+            $score.textContent = `Score: ${state.correct} / ${state.attempted}`;
+        }
+
+        function showFeedback(text, type) {
+            $feedback.textContent = text;
+            $feedback.className = `feedback visible ${type}`;
+        }
+
+        function hideFeedback() {
+            $feedback.className = "feedback";
+            $feedback.textContent = "";
+        }
+
+        function lockAnswer() {
+            state.answered = true;
+            $input.disabled = true;
+            $submit.disabled = true;
+            $skip.style.display = "none";
+            if (state.cursor + 1 < state.queue.length) {
+                $next.textContent = "Next →";
+                $next.style.display = "";
+            } else {
+                $next.textContent = "See results";
+                $next.style.display = "";
+            }
+            $next.focus();
+        }
+
+        function endGame() {
+            $playArea.style.display = "none";
+            $endArea.style.display = "";
+            const total = state.queue.length;
+            const pct = total ? Math.round((state.correct / total) * 100) : 0;
+            $endSummary.textContent =
+                `You got ${state.correct} out of ${total} correct (${pct}%).`;
+        }
+
+        // ---------- Events ----------
+        $form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (state.answered) return;
+            const guess = $input.value;
+            if (!guess.trim()) return;
+
+            const inst = currentInstrument();
+            state.attempted += 1;
+            if (isCorrect(guess, inst)) {
+                state.correct += 1;
+                showFeedback(`Correct! It's a ${inst.accepted[0]}.`, "correct");
+            } else {
+                showFeedback(`Not quite. It's a ${inst.accepted[0]}.`, "wrong");
+            }
+            updateScore();
+            lockAnswer();
+        });
+
+        $skip.addEventListener("click", () => {
+            if (state.answered) return;
+            const inst = currentInstrument();
+            state.attempted += 1;
+            showFeedback(`Skipped. It was a ${inst.accepted[0]}.`, "hint");
+            updateScore();
+            lockAnswer();
+        });
+
+        $next.addEventListener("click", () => {
+            if (state.cursor + 1 >= state.queue.length) {
+                endGame();
+                return;
+            }
+            state.cursor += 1;
+            renderCurrent();
+        });
+
+        $playAgain.addEventListener("click", startRound);
+
+        // ---------- Nav toggle (mobile) ----------
+        document.querySelector(".navbar-toggler").addEventListener("click", () => {
+            document.getElementById("navbarResponsive").classList.toggle("show");
+        });
+
+        // ---------- Boot ----------
+        startRound();
+    </script>
+</body>
+</html>
